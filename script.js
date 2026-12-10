@@ -35,7 +35,8 @@ let questionIndex = 0;
 function showQuestion() {
   const questions = lessons[language];
   const question = questions[questionIndex];
-  heading.textContent = language + " · Question " + (questionIndex + 1) + " of " + questions.length;
+  heading.textContent = language;
+  progressLabel.textContent = "Question " + (questionIndex + 1) + " of " + questions.length;
   form.querySelector("legend").textContent = question.prompt;
 
   // Replace the old radio buttons so each question starts with an empty selection.
@@ -103,3 +104,39 @@ document.querySelector("#back").addEventListener("click", () => {
     if (button.textContent.trim() === language) button.focus();
   }
 });
+
+const progressLabel = document.querySelector("#question-progress");
+const settingsDialog = document.querySelector("#settings");
+const settingsButton = document.querySelector("#open-settings");
+const glassSwitch = document.querySelector("#glass");
+const progressSwitch = document.querySelector("#progress");
+
+// Change only the card style and label so the current answer stays selected.
+function applySettings() {
+  document.body.classList.toggle("solid-cards", !glassSwitch.checked);
+  progressLabel.hidden = !progressSwitch.checked;
+}
+
+for (const control of [glassSwitch, progressSwitch]) {
+  const key = "codelap.settings." + control.id;
+  try {
+    control.checked = localStorage.getItem(key) !== "false";
+  } catch {
+    // Keep the default when the browser blocks local storage.
+  }
+
+  control.addEventListener("change", () => {
+    applySettings();
+    try {
+      localStorage.setItem(key, String(control.checked));
+    } catch {
+      // The switch still works for the current visit.
+    }
+  });
+}
+applySettings();
+
+// A modal dialog keeps keyboard focus inside and handles Escape automatically.
+settingsButton.addEventListener("click", () => settingsDialog.showModal());
+document.querySelector("#close-settings").addEventListener("click", () => settingsDialog.close());
+settingsDialog.addEventListener("close", () => settingsButton.focus());
