@@ -214,3 +214,85 @@ header button, #settings button {
 #question-progress {
   margin-bottom: 0.5rem;
 }
+
+/* Theme colors also apply to the solid cards and the settings panel. */
+:root.dark {
+  color-scheme: dark;
+  --solid-card: #232c43;
+  --glass-tint: rgba(30, 37, 59, 0.8);
+}
+
+.dark body {
+  color: #f4f5ff;
+  background: radial-gradient(ellipse at top right, #264c55, transparent 65%),
+              linear-gradient(125deg, #24233f, #392e52);
+}
+
+.dark #settings, .dark #settings input {
+  color: #f4f5ff;
+}
+
+.dark #settings input:checked {
+  background: #63558d;
+}
+
+:focus-visible {
+  outline: 3px solid #6042ac;
+  outline-offset: 3px;
+}
+
+.dark :focus-visible {
+  outline-color: #dac6ff;
+}
+
+.large-text {
+  font-size: 125%;
+}
+
+#settings {
+  width: min(30rem, calc(100% - 2rem));
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+#settings section {
+  border-top: 1px solid #858ba5;
+  padding: 0.6rem 0;
+}
+
+#settings h3 {
+  margin: 0.5rem 0;
+}
+
+#settings label {
+  flex-wrap: wrap;
+}
+
+#settings select {
+  margin-left: auto;
+  max-width: 100%;
+  padding: 0.4rem;
+  font: inherit;
+}
+
+.preferred {
+  outline: 2px solid currentColor;
+}
+
+.preferred > button:first-child::after {
+  content: " · Default";
+}
+
+button + button {
+  margin-inline-start: 0.25rem;
+}
+
+#explanation:not(:empty) {
+  margin-bottom: 1rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-motion) button {
+    transition: background-color 150ms ease-out;
+  }
+}
