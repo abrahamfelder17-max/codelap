@@ -12,7 +12,7 @@ const lessons = {
     { prompt: "Which Python function displays a message?", choices: ["print", "input", "len"], answer: "print", explanation: "print displays its argument as output." },
     { prompt: 'What does print("Hi" * 2) display?', choices: ["Hi2", "Hi Hi", "HiHi"], answer: "HiHi", explanation: "Multiplying a string by 2 repeats it twice." },
   ],
-  JavaScript: [...variablesLesson.study, ...variablesLesson.check],
+  JavaScript: variablesLesson.check,
 };
 
 const picker = document.querySelector("#picker");
@@ -25,7 +25,14 @@ const feedback = document.querySelector("#feedback");
 const check = document.querySelector("#check");
 const next = document.querySelector("#next");
 
+const courses = { JavaScript: variablesLesson.study };
 let language;
+let studying = false;
+let questions = [];
+
+function checkpointKey() {
+  return studying ? language + ".study" : language;
+}
 // Arrays start at zero, so index 0 means the first question.
 let questionIndex = 0;
 
@@ -56,32 +63,32 @@ function showReview() {
 }
 reviewChoice.addEventListener("change", showReview);
 
-function showTopic() {
+function showTopic(name) {
+  stopTimer();
+  language = name;
   picker.hidden = true;
+  exercise.hidden = true;
   topic.hidden = false;
+  topic.querySelector("h1").textContent = name;
+  updatePicker();
   topic.querySelector("h1").focus();
 }
-document.querySelector("#study").addEventListener("click", () => startLesson("JavaScript", 0));
-document.querySelector("#practice").addEventListener("click", () => startLesson("JavaScript", variablesLesson.study.length));
+
+document.querySelector("#study").addEventListener("click", () => startLesson(true));
+document.querySelector("#practice").addEventListener("click", () => startLesson(false));
+document.querySelector("#resume-quiz").addEventListener("click", () => startLesson(false, savedProgress[language]));
+document.querySelector("#resume-study").addEventListener("click", () => startLesson(true, savedProgress[language + ".study"]));
 document.querySelector("#topic-back").addEventListener("click", () => {
   topic.hidden = true;
   picker.hidden = false;
-  languageButtons.find(button => button.textContent.trim() === "JavaScript").focus();
+  languageButtons.find(button => button.textContent.trim() === language).focus();
 });
 
 function showQuestion() {
-  const questions = lessons[language];
   const question = questions[questionIndex];
-  heading.textContent = language;
-  progressLabel.textContent = "Question " + (questionIndex + 1) + " of " + questions.length;
-  const variables = language === "JavaScript";
-  if (variables) {
-    const studyCount = variablesLesson.study.length;
-    heading.textContent = question.example ? "Variables · Study" : "Variables · Knowledge check";
-    progressLabel.textContent = question.example
-      ? "Idea " + (questionIndex + 1) + " of " + studyCount
-      : "Question " + (questionIndex - studyCount + 1) + " of " + variablesLesson.check.length;
-  }
+  heading.textContent = studying ? "JavaScript Variables · Study" : language + " · Questions Only";
+  progressLabel.textContent = (studying ? "Idea " : "Question ") + (questionIndex + 1) + " of " + questions.length;
+  next.textContent = questionIndex === questions.length - 1 ? "Finish" : studying ? "Next example" : "Next question";
   recap.textContent = "";
   workedExample.hidden = !question.example;
   workedExample.replaceChildren();
@@ -91,7 +98,7 @@ function showQuestion() {
 
   // Review lives outside the answer form, so looking back preserves the current attempt.
   review.open = false;
-  review.hidden = !variables || questionIndex === 0;
+  review.hidden = !studying || questionIndex === 0;
   if (!review.hidden) {
     reviewChoice.replaceChildren();
     for (const [index, step] of variablesLesson.study.slice(0, questionIndex).entries()) {
@@ -135,19 +142,28 @@ function showQuestion() {
   heading.focus();
 }
 
-function startLesson(name, index) {
+function startLesson(isStudy, index = 0) {
   topic.hidden = true;
-  language = name;
+  studying = isStudy;
+  questions = studying ? courses[language] || [] : lessons[language];
   questionIndex = index;
   picker.hidden = true;
   exercise.hidden = false;
+  if (!questions.length) {
+    heading.textContent = language + " · Study";
+    recap.textContent = "Coming soon";
+    form.hidden = true;
+    review.hidden = true;
+    heading.focus();
+    return;
+  }
   showQuestion();
 }
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   const answer = new FormData(form).get("answer");
-  const question = lessons[language][questionIndex];
+  const question = questions[questionIndex];
   if (answer?.trim() !== question.answer) {
     feedback.textContent = question.hint ? "Try again. " + question.hint : "Try again";
     return;
@@ -160,8 +176,8 @@ form.addEventListener("submit", (event) => {
   if (settings.remember) {
     // Save the next unanswered question as soon as the learner answers correctly.
     const index = questionIndex + 1;
-    if (index < lessons[language].length) savedProgress[language] = index;
-    else delete savedProgress[language];
+    if (index < questions.length) savedProgress[checkpointKey()] = index;
+    else delete savedProgress[checkpointKey()];
     writeProgress();
     updatePicker();
   }
@@ -177,11 +193,11 @@ function moveForward() {
   stopTimer();
   questionIndex += 1;
   // Reaching the array length means the learner has finished the last question.
-  if (questionIndex === lessons[language].length) {
+  if (questionIndex === questions.length) {
     form.hidden = true;
     review.hidden = true;
-    heading.textContent = language === "JavaScript" ? "Variables complete!" : language + " lesson complete!";
-    recap.textContent = language === "JavaScript" ? variablesLesson.recap : "";
+    heading.textContent = studying ? "Variables complete!" : language + " quiz complete!";
+    recap.textContent = studying ? variablesLesson.recap : "";
     heading.focus();
     return;
   }
@@ -189,14 +205,7 @@ function moveForward() {
 }
 next.addEventListener("click", moveForward);
 
-document.querySelector("#back").addEventListener("click", () => {
-  stopTimer();
-  exercise.hidden = true;
-  picker.hidden = false;
-  for (const button of languageButtons) {
-    if (button.textContent.trim() === language) button.focus();
-  }
-});
+document.querySelector("#back").addEventListener("click", () => showTopic(language));
 
 const progressLabel = document.querySelector("#question-progress");
 const settingsDialog = document.querySelector("#settings");
@@ -211,7 +220,6 @@ const defaults = {
 };
 const settings = { ...defaults };
 const systemDark = matchMedia("(prefers-color-scheme: dark)");
-const resumeButtons = new Map();
 let advanceTimer;
 
 function stopTimer() {
@@ -225,7 +233,7 @@ cancelAdvance.addEventListener("click", () => {
 
 function updateExplanation() {
   explanation.textContent = settings.explanations && !exercise.hidden && !form.hidden && group.disabled
-    ? lessons[language][questionIndex].explanation || ""
+    ? questions[questionIndex].explanation || ""
     : "";
 }
 
@@ -241,41 +249,34 @@ const progressKey = "codelap.practice";
 let savedProgress = {};
 try {
   const stored = JSON.parse(read(progressKey));
-  for (const name of Object.keys(lessons)) {
-    // Older JavaScript checkpoints belonged to the two-question practice lesson.
-    let index = stored?.[name];
-    if (name === "JavaScript") {
-      index = stored?.variablesIndex ?? (index === 1 ? variablesLesson.study.length + 1 : undefined);
-    }
-    if (Number.isInteger(index) && index > 0 && index < lessons[name].length) {
-      savedProgress[name] = index;
+  // Split checkpoints from the former combined Variables lesson at its quiz boundary.
+  if (Number.isInteger(stored?.variablesIndex)) {
+    const offset = stored.variablesIndex - variablesLesson.study.length;
+    if (offset < 0) stored["JavaScript.study"] = stored.variablesIndex;
+    else stored.JavaScript = offset;
+  }
+  for (const [name, quiz] of Object.entries(lessons)) {
+    for (const [key, length] of [[name, quiz.length], [name + ".study", courses[name]?.length]]) {
+      const index = stored?.[key];
+      if (Number.isInteger(index) && index >= 0 && index < length) savedProgress[key] = index;
     }
   }
 } catch { /* Ignore unreadable progress. */ }
 
 function writeProgress() {
-  const { JavaScript: variablesIndex, ...otherLanguages } = savedProgress;
-  write(progressKey, JSON.stringify({ ...otherLanguages, variablesIndex }));
+  write(progressKey, JSON.stringify(savedProgress));
 }
 
 for (const button of languageButtons) {
-  const name = button.textContent.trim();
-  button.addEventListener("click", name === "JavaScript" ? showTopic : () => startLesson(name, 0));
-  const resume = document.createElement("button");
-  resume.type = "button";
-  resume.textContent = "Continue learning";
-  resume.setAttribute("aria-label", "Continue learning " + name);
-  resume.addEventListener("click", () => startLesson(name, savedProgress[name]));
-  button.after(resume);
-  resumeButtons.set(name, resume);
+  button.addEventListener("click", () => showTopic(button.textContent.trim()));
 }
 
 function updatePicker() {
   for (const button of languageButtons) {
-    const name = button.textContent.trim();
-    button.parentElement.classList.toggle("preferred", name === settings.preferred);
-    resumeButtons.get(name).hidden = !settings.remember || savedProgress[name] === undefined;
+    button.parentElement.classList.toggle("preferred", button.textContent.trim() === settings.preferred);
   }
+  document.querySelector("#resume-quiz").hidden = !settings.remember || savedProgress[language] === undefined;
+  document.querySelector("#resume-study").hidden = !settings.remember || savedProgress[language + ".study"] === undefined;
 }
 
 function applyTheme() {
