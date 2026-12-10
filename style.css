@@ -62,7 +62,7 @@ main ul {
   }
 }
 
-main li, #question-form {
+main li, #question-form, .landing-details > section {
   padding: 1.5rem;
   border: 1px solid rgba(255, 255, 255, 0.88);
   border-radius: 1.25rem;
@@ -72,7 +72,7 @@ main li, #question-form {
 
 /* Start solid and enable glass only when the browser can blur the backdrop. */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  main li, #question-form {
+  main li, #question-form, .landing-details > section {
     background: var(--glass-tint);
     -webkit-backdrop-filter: blur(var(--glass-blur));
     backdrop-filter: blur(var(--glass-blur));
@@ -80,7 +80,7 @@ main li, #question-form {
 }
 
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-  main li, #question-form {
+  main li, #question-form, .landing-details > section {
     background: var(--solid-card);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -134,7 +134,7 @@ button:focus-visible {
 }
 
 /* Turning glass off uses the same solid surface as reduced transparency. */
-.solid-cards main li, .solid-cards #question-form {
+.solid-cards main li, .solid-cards #question-form, .solid-cards .landing-details > section {
   background: var(--solid-card);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -145,7 +145,7 @@ header button, #settings button {
   font-size: 1rem;
 }
 
-#settings {
+dialog {
   width: min(21rem, calc(100% - 2rem));
   padding: 1.5rem;
   border: 1px solid white;
@@ -154,7 +154,7 @@ header button, #settings button {
   color: #17213f;
 }
 
-#settings::backdrop {
+dialog::backdrop {
   background: #17213f66;
 }
 
@@ -228,7 +228,7 @@ header button, #settings button {
               linear-gradient(125deg, #24233f, #392e52);
 }
 
-.dark #settings, .dark #settings input {
+.dark dialog, .dark #settings input {
   color: #f4f5ff;
 }
 
@@ -295,4 +295,45 @@ button + button {
   body:not(.reduce-motion) button {
     transition: background-color 150ms ease-out;
   }
+}
+
+/* The introduction uses the same glass surfaces and solid fallback as the picker. */
+.header-actions, header {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.header-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+
+#landing > p {
+  max-width: 50ch;
+  font-size: 1.15rem;
+}
+
+#try-exercises {
+  margin: 1.25rem 0 2rem;
+}
+
+.landing-details {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 42rem) {
+  .landing-details {
+    grid-template-columns: 3fr 2fr;
+  }
+}
+
+.landing-details h2, #accounts h2 {
+  margin: 0 0 0.75rem;
+}
+
+#accounts a {
+  color: inherit;
+  padding: 0.5rem;
 }
