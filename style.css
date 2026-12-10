@@ -27,6 +27,9 @@ header, main {
 }
 
 header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   padding-bottom: 1rem;
   border-bottom: 1px solid #17213f38;
   font-size: 1.25rem;
@@ -128,4 +131,86 @@ button:focus-visible {
 
 #feedback {
   margin: 0.75rem 0;
+}
+
+/* Turning glass off uses the same solid surface as reduced transparency. */
+.solid-cards main li, .solid-cards #question-form {
+  background: var(--solid-card);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+header button, #settings button {
+  margin: 0;
+  font-size: 1rem;
+}
+
+#settings {
+  width: min(21rem, calc(100% - 2rem));
+  padding: 1.5rem;
+  border: 1px solid white;
+  border-radius: 1.25rem;
+  background: var(--solid-card);
+  color: #17213f;
+}
+
+#settings::backdrop {
+  background: #17213f66;
+}
+
+#settings h2 {
+  margin: 0 0 0.5rem;
+}
+
+#settings label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+#settings input {
+  width: 2.5rem;
+  height: 1.5rem;
+  appearance: none;
+  border: 2px solid currentColor;
+  border-radius: 1rem;
+  color: #263354;
+  cursor: pointer;
+}
+
+#settings input::before {
+  content: "";
+  display: block;
+  margin: 2px;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+#settings input:checked {
+  background: #d3c6fc;
+}
+
+#settings input:checked::before {
+  transform: translateX(1rem);
+}
+
+@media (forced-colors: active) {
+  #settings input {
+    appearance: auto;
+  }
+  #settings input::before {
+    content: none;
+  }
+}
+
+#settings button {
+  margin-top: 0.75rem;
+}
+
+#question-progress {
+  margin-bottom: 0.5rem;
 }
