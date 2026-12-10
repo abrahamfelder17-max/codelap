@@ -11,7 +11,16 @@
   <!-- The site header identifies CodeLap. -->
   <header>
     <p>CodeLap</p>
+    <button type="button" id="open-settings" aria-haspopup="dialog">Settings</button>
   </header>
+
+  <!-- Both screens share this dialog so settings can change during a lesson. -->
+  <dialog id="settings" aria-labelledby="settings-title">
+    <h2 id="settings-title">Settings</h2>
+    <label><input id="glass" type="checkbox" role="switch" checked> Liquid glass</label>
+    <label><input id="progress" type="checkbox" role="switch" checked> Show question progress</label>
+    <button type="button" id="close-settings">Close</button>
+  </dialog>
 
   <main>
     <section id="picker">
@@ -43,6 +52,7 @@
     <section id="exercise" hidden>
       <h1 id="lesson-heading" tabindex="-1"></h1>
       <form id="question-form">
+        <p id="question-progress"></p>
         <fieldset>
           <legend></legend>
           <div id="choices"></div>
