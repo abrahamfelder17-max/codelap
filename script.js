@@ -238,7 +238,40 @@ for (const key of Object.keys(defaults)) {
 }
 syncControls();
 applySettings();
-languageButtons.find(button => button.textContent.trim() === settings.preferred)?.focus();
+const landing = document.querySelector("#landing");
+const homeButton = document.querySelector("#home");
+const signIn = document.querySelector("#sign-in");
+const accounts = document.querySelector("#accounts");
+
+// Both preview entrances use the same picker and keep its saved checkpoints.
+function openPicker() {
+  landing.hidden = true;
+  picker.hidden = false;
+  signIn.hidden = true;
+  homeButton.hidden = false;
+  const preferredButton = languageButtons.find(button => button.textContent.trim() === settings.preferred);
+  (preferredButton || picker.querySelector("h1")).focus();
+}
+
+document.querySelector("#try-exercises").addEventListener("click", openPicker);
+signIn.addEventListener("click", () => accounts.showModal());
+document.querySelector("#close-account").addEventListener("click", () => accounts.close());
+document.querySelector("#account-preview").addEventListener("click", event => {
+  event.preventDefault();
+  accounts.close();
+  openPicker();
+});
+
+homeButton.addEventListener("click", () => {
+  // Leaving a lesson also cancels any pending automatic question change.
+  stopTimer();
+  picker.hidden = true;
+  exercise.hidden = true;
+  landing.hidden = false;
+  homeButton.hidden = true;
+  signIn.hidden = false;
+  landing.querySelector("h1").focus();
+});
 
 document.querySelector("#reset-progress").addEventListener("click", () => {
   if (!window.confirm("Clear saved practice progress for all four languages?")) return;
