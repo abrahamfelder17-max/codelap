@@ -48,7 +48,7 @@ const variablesLesson = {
       explanation: "const hours = 24; gives hours the intended value and keeps that name from being reassigned."
     }
   ],
-  // Both paths use these same fresh examples, in increasing order of difficulty.
+  // Questions Only uses this standalone quiz in increasing order of difficulty.
   check: [
     {
       code: "let pages = 12;\nconsole.log(pages);", prompt: "What number is printed?",
