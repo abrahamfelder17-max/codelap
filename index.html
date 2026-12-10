@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Choose a language | CodeLap</title>
   <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
   <!-- The site header identifies CodeLap. -->
@@ -13,28 +14,45 @@
   </header>
 
   <main>
-    <h1>Choose a language.</h1>
-    <p>Learn to code with short exercises that get harder as you go.</p>
+    <section id="picker">
+      <h1>Choose a language.</h1>
+      <p>Learn to code with short exercises that get harder as you go.</p>
 
-    <!-- Each language choice pairs a button with a short description. -->
-    <ul>
-      <li>
-        <button type="button">C</button>
-        <p>Choose C if you want to learn how programs work with computer memory.</p>
-      </li>
-      <li>
-        <button type="button">C++</button>
-        <p>Choose C++ if you want to learn a language used to build games and game engines.</p>
-      </li>
-      <li>
-        <button type="button">Python</button>
-        <p>Choose Python if you want an easy-to-read language for automating everyday tasks.</p>
-      </li>
-      <li>
-        <button type="button">JavaScript</button>
-        <p>Choose JavaScript if you want to make websites interactive.</p>
-      </li>
-    </ul>
+      <!-- Each language choice pairs a button with a short description. -->
+      <ul>
+        <li>
+          <button type="button">C</button>
+          <p>Choose C if you want to learn how programs work with computer memory.</p>
+        </li>
+        <li>
+          <button type="button">C++</button>
+          <p>Choose C++ if you want to learn a language used to build games and game engines.</p>
+        </li>
+        <li>
+          <button type="button">Python</button>
+          <p>Choose Python if you want an easy-to-read language for automating everyday tasks.</p>
+        </li>
+        <li>
+          <button type="button">JavaScript</button>
+          <p>Choose JavaScript if you want to make websites interactive.</p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- All four lessons reuse this form. JavaScript fills in one question at a time. -->
+    <section id="exercise" hidden>
+      <h1 id="lesson-heading" tabindex="-1"></h1>
+      <form id="question-form">
+        <fieldset>
+          <legend></legend>
+          <div id="choices"></div>
+        </fieldset>
+        <p id="feedback" role="status"></p>
+        <button id="check" type="submit">Check answer</button>
+        <button id="next" type="button" hidden>Next question</button>
+      </form>
+      <button id="back" type="button">Choose another language</button>
+    </section>
   </main>
 </body>
 </html>
