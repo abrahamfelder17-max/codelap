@@ -12,10 +12,7 @@ const lessons = {
     { prompt: "Which Python function displays a message?", choices: ["print", "input", "len"], answer: "print", explanation: "print displays its argument as output." },
     { prompt: 'What does print("Hi" * 2) display?', choices: ["Hi2", "Hi Hi", "HiHi"], answer: "HiHi", explanation: "Multiplying a string by 2 repeats it twice." },
   ],
-  JavaScript: [
-    { prompt: "Which keyword declares a variable you can reassign?", choices: ["const", "let", "return"], answer: "let", explanation: "let declares a variable whose value can change." },
-    { prompt: "After let score = 2; score += 3; what is score?", choices: ["2", "5", "23"], answer: "5", explanation: "Adding 3 to the starting score of 2 gives 5." },
-  ],
+  JavaScript: [...variablesLesson.study, ...variablesLesson.check],
 };
 
 const picker = document.querySelector("#picker");
@@ -32,16 +29,93 @@ let language;
 // Arrays start at zero, so index 0 means the first question.
 let questionIndex = 0;
 
+const topic = document.querySelector("#topic");
+const workedExample = document.querySelector("#worked-example");
+const review = document.querySelector("#review");
+const recap = document.querySelector("#recap");
+const problemCode = document.querySelector("#problem-code");
+
+// Use plain text for code and output so examples display exactly as written.
+function renderExample(container, step) {
+  const parts = [
+    ["h2", step.title], ["p", step.idea], ["pre", step.example],
+    ["p", step.walkthrough], ["strong", "Output"], ["pre", step.output],
+  ];
+  for (const [tag, text] of parts) {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    container.append(element);
+  }
+}
+
+const reviewChoice = document.querySelector("#review-choice");
+function showReview() {
+  const previous = document.querySelector("#review-examples");
+  previous.replaceChildren();
+  renderExample(previous, variablesLesson.study[reviewChoice.value]);
+}
+reviewChoice.addEventListener("change", showReview);
+
+function showTopic() {
+  picker.hidden = true;
+  topic.hidden = false;
+  topic.querySelector("h1").focus();
+}
+document.querySelector("#study").addEventListener("click", () => startLesson("JavaScript", 0));
+document.querySelector("#practice").addEventListener("click", () => startLesson("JavaScript", variablesLesson.study.length));
+document.querySelector("#topic-back").addEventListener("click", () => {
+  topic.hidden = true;
+  picker.hidden = false;
+  languageButtons.find(button => button.textContent.trim() === "JavaScript").focus();
+});
+
 function showQuestion() {
   const questions = lessons[language];
   const question = questions[questionIndex];
   heading.textContent = language;
   progressLabel.textContent = "Question " + (questionIndex + 1) + " of " + questions.length;
+  const variables = language === "JavaScript";
+  if (variables) {
+    const studyCount = variablesLesson.study.length;
+    heading.textContent = question.example ? "Variables · Study" : "Variables · Knowledge check";
+    progressLabel.textContent = question.example
+      ? "Idea " + (questionIndex + 1) + " of " + studyCount
+      : "Question " + (questionIndex - studyCount + 1) + " of " + variablesLesson.check.length;
+  }
+  recap.textContent = "";
+  workedExample.hidden = !question.example;
+  workedExample.replaceChildren();
+  if (question.example) renderExample(workedExample, question);
+  problemCode.hidden = !question.code;
+  problemCode.textContent = question.code || "";
+
+  // Review lives outside the answer form, so looking back preserves the current attempt.
+  review.open = false;
+  review.hidden = !variables || questionIndex === 0;
+  if (!review.hidden) {
+    reviewChoice.replaceChildren();
+    for (const [index, step] of variablesLesson.study.slice(0, questionIndex).entries()) {
+      reviewChoice.add(new Option(step.title, index));
+    }
+    reviewChoice.selectedIndex = reviewChoice.options.length - 1;
+    showReview();
+  }
   form.querySelector("legend").textContent = question.prompt;
 
   // Replace the old radio buttons so each question starts with an empty selection.
   choices.replaceChildren();
-  for (const choice of question.choices) {
+  if (!question.choices) {
+    const label = document.createElement("label");
+    label.textContent = "Your answer ";
+    const input = document.createElement("input");
+    input.type = "text";
+    input.name = "answer";
+    input.required = true;
+    input.autocomplete = "off";
+    label.append(input);
+    choices.append(label);
+  }
+  for (const choice of question.choices || []) {
     const label = document.createElement("label");
     const radio = document.createElement("input");
     radio.type = "radio";
@@ -62,6 +136,7 @@ function showQuestion() {
 }
 
 function startLesson(name, index) {
+  topic.hidden = true;
   language = name;
   questionIndex = index;
   picker.hidden = true;
@@ -72,8 +147,9 @@ function startLesson(name, index) {
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   const answer = new FormData(form).get("answer");
-  if (answer !== lessons[language][questionIndex].answer) {
-    feedback.textContent = "Try again";
+  const question = lessons[language][questionIndex];
+  if (answer?.trim() !== question.answer) {
+    feedback.textContent = question.hint ? "Try again. " + question.hint : "Try again";
     return;
   }
 
@@ -103,7 +179,9 @@ function moveForward() {
   // Reaching the array length means the learner has finished the last question.
   if (questionIndex === lessons[language].length) {
     form.hidden = true;
-    heading.textContent = language + " lesson complete!";
+    review.hidden = true;
+    heading.textContent = language === "JavaScript" ? "Variables complete!" : language + " lesson complete!";
+    recap.textContent = language === "JavaScript" ? variablesLesson.recap : "";
     heading.focus();
     return;
   }
@@ -164,7 +242,11 @@ let savedProgress = {};
 try {
   const stored = JSON.parse(read(progressKey));
   for (const name of Object.keys(lessons)) {
-    const index = stored?.[name];
+    // Older JavaScript checkpoints belonged to the two-question practice lesson.
+    let index = stored?.[name];
+    if (name === "JavaScript") {
+      index = stored?.variablesIndex ?? (index === 1 ? variablesLesson.study.length + 1 : undefined);
+    }
     if (Number.isInteger(index) && index > 0 && index < lessons[name].length) {
       savedProgress[name] = index;
     }
@@ -172,12 +254,13 @@ try {
 } catch { /* Ignore unreadable progress. */ }
 
 function writeProgress() {
-  write(progressKey, JSON.stringify(savedProgress));
+  const { JavaScript: variablesIndex, ...otherLanguages } = savedProgress;
+  write(progressKey, JSON.stringify({ ...otherLanguages, variablesIndex }));
 }
 
 for (const button of languageButtons) {
   const name = button.textContent.trim();
-  button.addEventListener("click", () => startLesson(name, 0));
+  button.addEventListener("click", name === "JavaScript" ? showTopic : () => startLesson(name, 0));
   const resume = document.createElement("button");
   resume.type = "button";
   resume.textContent = "Continue learning";
@@ -267,6 +350,7 @@ homeButton.addEventListener("click", () => {
   stopTimer();
   picker.hidden = true;
   exercise.hidden = true;
+  topic.hidden = true;
   landing.hidden = false;
   homeButton.hidden = true;
   signIn.hidden = false;
