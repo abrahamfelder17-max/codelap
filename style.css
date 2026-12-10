@@ -337,3 +337,25 @@ button + button {
   color: inherit;
   padding: 0.5rem;
 }
+
+/* Keep both lesson paths together and preserve line breaks in JavaScript examples. */
+.mode-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+  max-width: 28rem;
+  margin-top: 1rem;
+}
+
+#exercise pre {
+  background: var(--solid-card);
+  padding: 0.8rem;
+  border-radius: 0.5rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#question-form fieldset { min-width: 0; }
+#choices input[type="text"] { font: inherit; width: min(100%, 16rem); }
+#review, #recap:not(:empty), #worked-example { margin-bottom: 1.5rem; }
+#review summary { cursor: pointer; }
