@@ -115,14 +115,15 @@
       </ul>
     </section>
 
-    <!-- The Variables paths meet at the same final knowledge check. -->
+    <!-- Every language opens this choice before displaying questions or examples. -->
     <section id="topic" hidden>
-      <h1 tabindex="-1">JavaScript · Variables</h1>
-      <p>Learn how to store and change values, or go straight to the knowledge check.</p>
+      <h1 tabindex="-1"></h1>
       <div class="mode-buttons">
-        <button id="study" type="button">Study + Practice</button>
-        <button id="practice" type="button">Practice Only</button>
+        <button id="practice" type="button">Questions Only</button>
+        <button id="study" type="button">Study</button>
       </div>
+      <button id="resume-quiz" type="button" hidden>Continue quiz</button>
+      <button id="resume-study" type="button" hidden>Continue study</button>
       <button id="topic-back" type="button">Choose another language</button>
     </section>
 
@@ -149,7 +150,7 @@
         <div id="review-examples"></div>
       </details>
       <p id="recap"></p>
-      <button id="back" type="button">Choose another language</button>
+      <button id="back" type="button">Back to Language Home</button>
     </section>
   </main>
 </body>
