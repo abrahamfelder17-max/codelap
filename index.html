@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Choose a language | CodeLap</title>
+  <title>CodeLap | Coding practice for beginners</title>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
@@ -11,10 +11,21 @@
   <!-- The site header identifies CodeLap. -->
   <header>
     <p>CodeLap</p>
-    <button type="button" id="open-settings" aria-haspopup="dialog">Settings</button>
+    <div class="header-actions">
+      <button type="button" id="home" hidden>Home</button>
+      <button type="button" id="open-settings" aria-haspopup="dialog">Settings</button>
+      <button type="button" id="sign-in" aria-haspopup="dialog">Sign in</button>
+    </div>
   </header>
 
-  <!-- Both screens share this dialog so settings can change during a lesson. -->
+  <!-- Visitors can enter the preview directly from the account notice. -->
+  <dialog id="accounts" aria-labelledby="account-title">
+    <h2 id="account-title">Accounts are coming soon</h2>
+    <button type="button" id="close-account">Close</button>
+    <a href="#picker" id="account-preview">Try the exercises</a>
+  </dialog>
+
+  <!-- All screens share this dialog so settings can change during a lesson. -->
   <dialog id="settings" aria-labelledby="settings-title">
     <h2 id="settings-title">Settings</h2>
     <section>
@@ -58,8 +69,28 @@
   </dialog>
 
   <main>
-    <section id="picker">
-      <h1>Choose a language.</h1>
+    <!-- The public introduction opens before the practice screens. -->
+    <section id="landing">
+      <h1 tabindex="-1">Build your coding skills.</h1>
+      <p>New to coding? Practice C, C++, Python, or JavaScript through short exercises that get harder as you go.</p>
+      <button type="button" id="try-exercises">Try the exercises</button>
+
+      <!-- Explain the practice flow and the planned offer before learners begin. -->
+      <div class="landing-details">
+        <section>
+          <h2>How it works</h2>
+          <p>Pick a language and answer one question at a time. Get feedback, try again if needed, and move on when you’re ready.</p>
+        </section>
+        <section>
+          <h2>Pricing</h2>
+          <p>Planned 7-day free trial</p>
+          <p>Pricing to be announced.</p>
+        </section>
+      </div>
+    </section>
+
+    <section id="picker" hidden>
+      <h1 tabindex="-1">Choose a language.</h1>
       <p>Learn to code with short exercises that get harder as you go.</p>
 
       <!-- Each language choice pairs a button with a short description. -->
