@@ -4,9 +4,9 @@ CodeLap is a site for beginners to practice C, C++, Python, or JavaScript throug
 
 ## Try a lesson
 
-Choose a language to answer two multiple-choice questions, one at a time. The JavaScript lesson covers declaring a variable with `let` and updating its value with `+=`.
+Select **Try the exercises**, then **JavaScript** to open Variables. **Study + Practice** teaches four ideas with worked examples and activities before a three-question knowledge check. **Practice Only** starts at that same check. During a lesson you can review earlier examples, ask for feedback with **Check answer**, and retry.
 
-Select **Check answer** to get feedback. You can retry a wrong answer or move on after a correct one. Finish both questions to see the completion message, or select **Choose another language** at any time. Each lesson starts from the beginning when you pick it.
+C, C++, and Python each offer two practice questions. With progress saving enabled, **Continue learning** resumes at your next unanswered question.
 
 ## Open it locally
 
@@ -16,4 +16,5 @@ Open the CodeLap folder and double-click `index.html` to view the page in your b
 
 - [index.html](index.html) contains the language picker, its descriptions, and the shared exercise form.
 - [style.css](style.css) gives the cards their glass appearance and arranges them in one column on phones and two on wider screens.
-- [script.js](script.js) stores the questions, checks answers, and shows the next question. To add a question, copy an entry in the language’s list under `lessons`, then edit its `prompt`, `choices`, and `answer`. The answer must match one choice exactly.
+- [script.js](script.js) runs the shared question screen, feedback, Settings, and saved progress. It also holds the short C, C++, and Python question lists.
+- [variables.js](variables.js) holds the JavaScript lesson content. Edit `study` for the worked examples and activities, `check` for the shared final questions, and `recap` for the completion message.
