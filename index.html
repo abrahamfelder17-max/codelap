@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CodeLap | Coding practice for beginners</title>
   <link rel="stylesheet" href="style.css">
+  <script src="variables.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -114,13 +115,26 @@
       </ul>
     </section>
 
+    <!-- The Variables paths meet at the same final knowledge check. -->
+    <section id="topic" hidden>
+      <h1 tabindex="-1">JavaScript · Variables</h1>
+      <p>Learn how to store and change values, or go straight to the knowledge check.</p>
+      <div class="mode-buttons">
+        <button id="study" type="button">Study + Practice</button>
+        <button id="practice" type="button">Practice Only</button>
+      </div>
+      <button id="topic-back" type="button">Choose another language</button>
+    </section>
+
     <!-- All four lessons reuse this form. JavaScript fills in one question at a time. -->
     <section id="exercise" hidden>
       <h1 id="lesson-heading" tabindex="-1"></h1>
       <form id="question-form">
         <p id="question-progress"></p>
+        <div id="worked-example" hidden></div>
         <fieldset>
           <legend></legend>
+          <pre id="problem-code" hidden></pre>
           <div id="choices"></div>
         </fieldset>
         <p id="feedback" role="status"></p>
@@ -129,6 +143,12 @@
         <button id="check" type="submit">Check answer</button>
         <button id="next" type="button" hidden>Next question</button>
       </form>
+      <details id="review" hidden>
+        <summary>Review earlier examples</summary>
+        <label>Example <select id="review-choice"></select></label>
+        <div id="review-examples"></div>
+      </details>
+      <p id="recap"></p>
       <button id="back" type="button">Choose another language</button>
     </section>
   </main>
