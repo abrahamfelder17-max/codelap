@@ -17,8 +17,43 @@
   <!-- Both screens share this dialog so settings can change during a lesson. -->
   <dialog id="settings" aria-labelledby="settings-title">
     <h2 id="settings-title">Settings</h2>
-    <label><input id="glass" type="checkbox" role="switch" checked> Liquid glass</label>
-    <label><input id="progress" type="checkbox" role="switch" checked> Show question progress</label>
+    <section>
+      <h3>Appearance</h3>
+      <label>Theme <select id="theme">
+        <option value="system">System</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select></label>
+      <label><input id="glass" type="checkbox" role="switch"> Liquid Glass</label>
+      <label>Text size <select id="size">
+        <option value="standard">Standard</option>
+        <option value="large">Large</option>
+      </select></label>
+      <label>Reduce motion <select id="motion">
+        <option value="system">Follow system</option>
+        <option value="reduce">Reduce</option>
+      </select></label>
+    </section>
+    <section>
+      <h3>Learning</h3>
+      <label>Default language <select id="preferred">
+        <option value="">Ask me each time</option>
+        <option value="C">C</option>
+        <option value="C++">C++</option>
+        <option value="Python">Python</option>
+        <option value="JavaScript">JavaScript</option>
+      </select></label>
+      <label><input id="progress" type="checkbox" role="switch"> Question progress</label>
+      <label><input id="explanations" type="checkbox" role="switch"> Answer explanations</label>
+      <label><input id="advance" type="checkbox" role="switch"> Auto-advance</label>
+    </section>
+    <section>
+      <h3>Progress and data</h3>
+      <label><input id="remember" type="checkbox" role="switch"> Remember lesson progress</label>
+      <button type="button" id="reset-progress">Reset practice progress</button>
+      <button type="button" id="restore">Restore default settings</button>
+      <p id="settings-status" role="status"></p>
+    </section>
     <button type="button" id="close-settings">Close</button>
   </dialog>
 
@@ -58,6 +93,8 @@
           <div id="choices"></div>
         </fieldset>
         <p id="feedback" role="status"></p>
+        <p id="explanation"></p>
+        <button id="cancel-advance" type="button" hidden>Cancel auto-advance (10 seconds)</button>
         <button id="check" type="submit">Check answer</button>
         <button id="next" type="button" hidden>Next question</button>
       </form>
