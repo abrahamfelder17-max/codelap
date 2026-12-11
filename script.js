@@ -222,7 +222,7 @@ function moveForward() {
   if (questionIndex === questions.length) {
     form.hidden = true;
     review.hidden = true;
-    heading.textContent = studying ? "Variables complete!" : language + " quiz complete!";
+    heading.textContent = studying ? language + " beginner course complete!" : language + " quiz complete!";
     recap.textContent = studying ? variablesLesson.recap : "";
     heading.focus();
     return;
