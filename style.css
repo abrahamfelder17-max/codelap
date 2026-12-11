@@ -2,6 +2,12 @@
   /* The tint's last number controls opacity. Blur softens the colors behind it. */
   --glass-tint: rgba(255, 255, 255, 0.58);
   --glass-blur: 18px;
+  /* Sidebar glass is clearer than the lesson cards, with a deeper blur. */
+  --sidebar-tint: rgb(255 255 255 / 30%);
+  --sidebar-blur: 34px;
+  --sidebar-current: rgb(255 255 255 / 62%);
+  --sidebar-accent: #503590;
+  --sidebar-muted: #45465b;
   --solid-card: #f7f8ff;
 }
 
@@ -218,6 +224,10 @@ dialog::backdrop {
 /* Theme colors also apply to the solid cards and the settings panel. */
 :root.dark {
   color-scheme: dark;
+  --sidebar-tint: rgb(26 32 56 / 37%);
+  --sidebar-current: rgb(179 166 230 / 23%);
+  --sidebar-accent: #dbcdff;
+  --sidebar-muted: #d4d1e3;
   --solid-card: #232c43;
   --glass-tint: rgba(30, 37, 59, 0.8);
 }
@@ -365,28 +375,87 @@ button + button {
   align-self: start;
   margin-top: 1rem;
   padding: 1rem;
-  border: 1px solid currentColor;
-  border-radius: 1rem;
+  border: 1px solid rgb(255 255 255 / 45%);
+  border-top-color: rgb(255 255 255 / 85%);
+  border-radius: 1.25rem;
   background: var(--solid-card);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%), 0 8px 26px rgb(20 22 50 / 13%);
 }
+
+/* Solid is the base surface. The preference and the device can each veto glass. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media not (prefers-reduced-transparency: reduce) {
+    body:not(.solid-cards) #study-sidebar {
+      background: var(--sidebar-tint);
+      -webkit-backdrop-filter: blur(var(--sidebar-blur));
+      backdrop-filter: blur(var(--sidebar-blur));
+    }
+  }
+}
+
+#section-count, #section-links small {
+  font-size: 0.875rem;
+  color: var(--sidebar-muted);
+}
+
+#section-meter {
+  display: block;
+  appearance: none;
+  border: 0;
+  width: 100%;
+  height: 0.35rem;
+  margin: 0.55rem 0 0.75rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: rgb(123 115 154 / 30%);
+  color: var(--sidebar-accent);
+}
+#section-meter::-webkit-progress-bar { background: transparent; }
+#section-meter::-webkit-progress-value { background: var(--sidebar-accent); }
+#section-meter::-moz-progress-bar { background: var(--sidebar-accent); }
 
 #section-links button {
-  display: block;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0.6rem;
   width: 100%;
-  margin: 0.4rem 0 0;
-  border-radius: 0.6rem;
-  text-align: left;
-}
-
-#section-links button:disabled {
+  margin: 0;
+  padding: 0.55rem 0.4rem;
   background: transparent;
   color: inherit;
-  border-color: currentColor;
-  cursor: default;
+  border-radius: 0.75rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
 }
 
-#section-links small { display: block; }
-#section-links [aria-current="step"] { border-inline-start: 0.4rem solid #bc9aff; }
+/* Each segment joins the center of its marker to the next row's marker. */
+#section-links button:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 1.275rem;
+  top: 1.45rem;
+  height: calc(100% + 2px);
+  border-left: 1px solid var(--sidebar-muted);
+}
+.section-marker {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 1.75rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: var(--solid-card);
+  color: var(--sidebar-accent);
+  font-size: 0.85rem;
+}
+#section-links button:disabled { color: var(--sidebar-muted); cursor: default; }
+#section-links small { display: block; margin-top: 0.15rem; font-weight: 400; }
+#section-links [aria-current="step"] { background: var(--sidebar-current); border-color: var(--sidebar-accent); }
+#section-links button:enabled:hover { background: var(--sidebar-current); text-decoration: underline; }
+#section-links button:focus-visible { outline: 3px solid var(--sidebar-accent); outline-offset: 1px; z-index: 1; }
 #toggle-sections { margin: 0.5rem 0 0; }
 #toggle-sections[aria-expanded="false"] + nav { display: none; }
 .lesson-body { min-width: 0; }
@@ -397,6 +466,22 @@ button + button {
     grid-template-columns: minmax(12rem, 1fr) minmax(0, 2.3fr);
     gap: 1.5rem;
   }
-  #toggle-sections { display: none; }
+  #mobile-section, #toggle-sections { display: none; }
   #toggle-sections[aria-expanded="false"] + nav { display: block; }
+}
+
+@media (min-width: 48rem) and (min-height: 36rem) {
+  #study-sidebar {
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+  }
+}
+@media (forced-colors: active) {
+  body:not(.solid-cards) #study-sidebar {
+    background: Canvas;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
