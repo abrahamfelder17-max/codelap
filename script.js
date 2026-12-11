@@ -25,7 +25,15 @@ const feedback = document.querySelector("#feedback");
 const check = document.querySelector("#check");
 const next = document.querySelector("#next");
 
-const courses = { JavaScript: variablesLesson.study };
+// Each section contributes all its teaching screens first, then its review questions.
+// A single position in this list also lets Continue study resume either phase.
+function studyScreens(sections) {
+  return sections.flatMap(section => [
+    ...section.teaching.map((step, index) => ({ ...step, section, index, teaching: true })),
+    ...section.questions.map((question, index) => ({ ...question, section, index })),
+  ]);
+}
+const courses = { JavaScript: studyScreens(variablesLesson.sections) };
 let language;
 let studying = false;
 let questions = [];
@@ -59,7 +67,7 @@ const reviewChoice = document.querySelector("#review-choice");
 function showReview() {
   const previous = document.querySelector("#review-examples");
   previous.replaceChildren();
-  renderExample(previous, variablesLesson.study[reviewChoice.value]);
+  renderExample(previous, questions[questionIndex].section.teaching[reviewChoice.value]);
 }
 reviewChoice.addEventListener("change", showReview);
 
@@ -86,31 +94,47 @@ document.querySelector("#topic-back").addEventListener("click", () => {
 
 function showQuestion() {
   const question = questions[questionIndex];
-  heading.textContent = studying ? "JavaScript Variables · Study" : language + " · Questions Only";
-  progressLabel.textContent = (studying ? "Idea " : "Question ") + (questionIndex + 1) + " of " + questions.length;
-  next.textContent = questionIndex === questions.length - 1 ? "Finish" : studying ? "Next example" : "Next question";
+  const section = question.section;
+  heading.textContent = studying ? section.title + " · Study" : language + " · Questions Only";
+  const position = studying ? question.index : questionIndex;
+  const count = studying ? (question.teaching ? section.teaching.length : section.questions.length) : questions.length;
+  progressLabel.textContent = (question.teaching ? "Step " : "Question ") + (position + 1) + " of " + count;
   recap.textContent = "";
-  workedExample.hidden = !question.example;
+  form.hidden = false;
+  workedExample.hidden = !question.teaching;
   workedExample.replaceChildren();
-  if (question.example) renderExample(workedExample, question);
-  problemCode.hidden = !question.code;
-  problemCode.textContent = question.code || "";
+  group.hidden = Boolean(question.teaching);
+  group.disabled = false;
+  choices.replaceChildren();
+  feedback.textContent = "";
+  explanation.textContent = "";
+  check.hidden = Boolean(question.teaching);
+  next.hidden = !question.teaching;
 
-  // Review lives outside the answer form, so looking back preserves the current attempt.
+  // Only offer examples already seen in this section.
   review.open = false;
-  review.hidden = !studying || questionIndex === 0;
-  if (!review.hidden) {
+  const previous = studying ? section.teaching.slice(0, question.teaching ? position : undefined) : [];
+  review.hidden = !previous.length;
+  if (previous.length) {
     reviewChoice.replaceChildren();
-    for (const [index, step] of variablesLesson.study.slice(0, questionIndex).entries()) {
-      reviewChoice.add(new Option(step.title, index));
-    }
-    reviewChoice.selectedIndex = reviewChoice.options.length - 1;
+    previous.forEach((step, index) => reviewChoice.add(new Option(step.title, index)));
+    reviewChoice.selectedIndex = previous.length - 1;
     showReview();
   }
+
+  heading.focus();
+  if (question.teaching) {
+    renderExample(workedExample, question);
+    next.textContent = position + 1 === count && section.questions.length ? "Start quiz" : "Next";
+    return;
+  }
+  next.textContent = questionIndex + 1 === questions.length ? "Finish" :
+    position + 1 === count ? "Next section" : "Next question";
+  problemCode.hidden = !question.code;
+  problemCode.textContent = question.code || "";
   form.querySelector("legend").textContent = question.prompt;
 
   // Replace the old radio buttons so each question starts with an empty selection.
-  choices.replaceChildren();
   if (!question.choices) {
     const label = document.createElement("label");
     label.textContent = "Your answer ";
@@ -133,13 +157,6 @@ function showQuestion() {
     choices.append(label);
   }
 
-  group.disabled = false;
-  form.hidden = false;
-  feedback.textContent = "";
-  explanation.textContent = "";
-  check.hidden = false;
-  next.hidden = true;
-  heading.focus();
 }
 
 function startLesson(isStudy, index = 0) {
@@ -162,6 +179,7 @@ function startLesson(isStudy, index = 0) {
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
+  if (questions[questionIndex]?.teaching || group.disabled) return;
   const answer = new FormData(form).get("answer");
   const question = questions[questionIndex];
   if (answer?.trim() !== question.answer) {
@@ -173,14 +191,7 @@ form.addEventListener("submit", (event) => {
   group.disabled = true;
   check.hidden = true;
   next.hidden = false;
-  if (settings.remember) {
-    // Save the next unanswered question as soon as the learner answers correctly.
-    const index = questionIndex + 1;
-    if (index < questions.length) savedProgress[checkpointKey()] = index;
-    else delete savedProgress[checkpointKey()];
-    writeProgress();
-    updatePicker();
-  }
+  saveNextScreen();
   updateExplanation();
   next.focus();
   if (settings.advance) {
@@ -189,7 +200,19 @@ form.addEventListener("submit", (event) => {
   }
 });
 
+function saveNextScreen() {
+  if (settings.remember) {
+    // Save the next unanswered question as soon as the learner answers correctly.
+    const index = questionIndex + 1;
+    if (index < questions.length) savedProgress[checkpointKey()] = index;
+    else delete savedProgress[checkpointKey()];
+    writeProgress();
+    updatePicker();
+  }
+}
+
 function moveForward() {
+  if (questions[questionIndex].teaching) saveNextScreen();
   stopTimer();
   questionIndex += 1;
   // Reaching the array length means the learner has finished the last question.
@@ -251,7 +274,7 @@ try {
   const stored = JSON.parse(read(progressKey));
   // Split checkpoints from the former combined Variables lesson at its quiz boundary.
   if (Number.isInteger(stored?.variablesIndex)) {
-    const offset = stored.variablesIndex - variablesLesson.study.length;
+    const offset = stored.variablesIndex - 4;
     if (offset < 0) stored["JavaScript.study"] = stored.variablesIndex;
     else stored.JavaScript = offset;
   }
