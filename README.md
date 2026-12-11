@@ -4,7 +4,7 @@ CodeLap is a site for beginners to practice C, C++, Python, or JavaScript throug
 
 ## Try a lesson
 
-Select **Try the exercises** and choose a language. **Questions Only** starts its standalone quiz. **Study** opens a guided course. JavaScript Variables has one sample section with three teaching screens followed by two review questions, each with a hint for retries and an answer explanation. Guided courses for C, C++, and Python are coming soon.
+Select **Try the exercises** and choose a language. **Questions Only** starts its standalone quiz. **Study** opens a guided course. Each language has a Variables section with three teaching screens followed by two review questions, each with a hint for retries and an answer explanation.
 
 Use **Back to Language Home** to switch paths. With progress saving enabled, you can resume a quiz or guided lesson from its language home.
 
@@ -17,4 +17,4 @@ Open the CodeLap folder and double-click `index.html` to view the page in your b
 - [index.html](index.html) contains the language picker, its descriptions, and the shared exercise form.
 - [style.css](style.css) gives the cards their glass appearance and arranges them in one column on phones and two on wider screens.
 - [script.js](script.js) runs the shared question screen, feedback, Settings, and saved progress. It also holds the short C, C++, and Python question lists.
-- [variables.js](variables.js) holds the JavaScript lesson content. Add guided content to `sections`. Each section has a `teaching` list and a `questions` list. Their lengths determine the screen counts. Edit `check` for the standalone quiz and `recap` for the completion message.
+- [variables.js](variables.js) holds the Variables content. Add guided sections to the language’s list in `studySections` (JavaScript uses `variablesLesson.sections`). Each section has a `teaching` list and a `questions` list. Their lengths determine the screen counts. Edit `variablesLesson.check` for the standalone JavaScript quiz and `recap` for the completion message.
