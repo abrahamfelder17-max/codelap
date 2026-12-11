@@ -67,3 +67,208 @@ const variablesLesson = {
     }
   ]
 };
+
+// Each language supplies its own runnable examples to the same Study screen.
+const studySections = {
+  JavaScript: variablesLesson.sections,
+  "C": [{
+    title: "Variables",
+    teaching: [
+      {
+        title: "Give a value a name",
+        idea: "A variable lets you keep a value under a name, like seats for the number of chairs at a table.",
+        example: `#include <stdio.h>
+
+int main(void) {
+    int seats = 4;
+    return 0;
+}`,
+        walkthrough: "The program starts inside the braces of main. int seats = 4; creates a whole-number variable named seats and gives it 4. return 0; ends the program successfully. Storing a value alone prints nothing.",
+        output: "(no output)",
+      },
+      {
+        title: "Read the stored value",
+        idea: "Print the variable by name to see the number it holds.",
+        example: String.raw`#include <stdio.h>
+
+int main(void) {
+    int seats = 4;
+    printf("%d\n", seats);
+    return 0;
+}`,
+        walkthrough: "The include line makes printf available. In printf, %d displays a whole number and \\n starts a new line. The argument after the comma, seats, supplies the number 4.",
+        output: "4",
+      },
+      {
+        title: "Change the value and print again",
+        idea: "Instructions run from top to bottom. Assigning another number to the same name replaces its old value.",
+        example: String.raw`#include <stdio.h>
+
+int main(void) {
+    int seats = 4;
+    printf("%d\n", seats);
+    seats = 7;
+    printf("%d\n", seats);
+    return 0;
+}`,
+        walkthrough: "The first print reads 4. Then seats = 7 changes the stored number. The second print reads 7, so the two numbers appear on separate lines.",
+        output: "4\n7",
+      },
+    ],
+    questions: [
+      {
+        code: String.raw`#include <stdio.h>
+
+int main(void) {
+    int books = 6;
+    printf("%d\n", books);
+    return 0;
+}`,
+        prompt: "What number does this program print?",
+        choices: ["0", "6", "books"],
+        answer: "6",
+        hint: "Find the number assigned to books before the print instruction.",
+        explanation: "books holds 6 when the program reads it, so the output is 6.",
+      },
+      {
+        code: String.raw`#include <stdio.h>
+
+int main(void) {
+    int tickets = 8;
+    tickets = 3;
+    printf("%d\n", tickets);
+    return 0;
+}`,
+        prompt: "What number appears after tickets changes?",
+        answer: "3",
+        hint: "Read the second assignment to tickets. It runs before the print instruction.",
+        explanation: "The second assignment replaces 8 with 3. The print instruction reads that new value.",
+      },
+    ],
+  }],
+  "C++": [{
+    title: "Variables",
+    teaching: [
+      {
+        title: "Give a value a name",
+        idea: "A variable lets you keep a value under a name, like seats for the number of chairs at a table.",
+        example: `#include <iostream>
+
+int main() {
+    int seats = 4;
+    return 0;
+}`,
+        walkthrough: "The program starts inside the braces of main. int seats = 4; names a whole-number variable and gives it 4. The semicolon ends the instruction. return 0; finishes the program successfully. Storing a value alone prints nothing.",
+        output: "(no output)",
+      },
+      {
+        title: "Read the stored value",
+        idea: "Print the variable by name to see the number it holds.",
+        example: String.raw`#include <iostream>
+
+int main() {
+    int seats = 4;
+    std::cout << seats << "\n";
+    return 0;
+}`,
+        walkthrough: "The include line makes std::cout available. The << operator sends the value of seats to the output, then \"\\n\" starts a new line.",
+        output: "4",
+      },
+      {
+        title: "Change the value and print again",
+        idea: "Instructions run from top to bottom. Assigning another number to the same name replaces its old value.",
+        example: String.raw`#include <iostream>
+
+int main() {
+    int seats = 4;
+    std::cout << seats << "\n";
+    seats = 7;
+    std::cout << seats << "\n";
+    return 0;
+}`,
+        walkthrough: "The first print reads 4. Then seats = 7 changes the stored number. The second print reads 7, so the two numbers appear on separate lines.",
+        output: "4\n7",
+      },
+    ],
+    questions: [
+      {
+        code: String.raw`#include <iostream>
+
+int main() {
+    int books = 6;
+    std::cout << books << "\n";
+    return 0;
+}`,
+        prompt: "What number does this program print?",
+        choices: ["0", "6", "books"],
+        answer: "6",
+        hint: "Find the number assigned to books before the print instruction.",
+        explanation: "books holds 6 when the program reads it, so the output is 6.",
+      },
+      {
+        code: String.raw`#include <iostream>
+
+int main() {
+    int tickets = 8;
+    tickets = 3;
+    std::cout << tickets << "\n";
+    return 0;
+}`,
+        prompt: "What number appears after tickets changes?",
+        answer: "3",
+        hint: "Read the second assignment to tickets. It runs before the print instruction.",
+        explanation: "The second assignment replaces 8 with 3. The print instruction reads that new value.",
+      },
+    ],
+  }],
+  "Python": [{
+    title: "Variables",
+    teaching: [
+      {
+        title: "Give a value a name",
+        idea: "A variable lets you keep a value under a name, like seats for the number of chairs at a table.",
+        example: `seats = 4`,
+        walkthrough: "seats is the name. The = assigns the number on its right to that name. Python keeps the value for later lines. Storing a value alone prints nothing.",
+        output: "(no output)",
+      },
+      {
+        title: "Read the stored value",
+        idea: "Print the variable by name to see the number it holds.",
+        example: `seats = 4
+print(seats)`,
+        walkthrough: "print displays the value inside its parentheses. Python looks up seats and finds 4, so the output is the number 4.",
+        output: "4",
+      },
+      {
+        title: "Change the value and print again",
+        idea: "Instructions run from top to bottom. Assigning another number to the same name replaces its old value.",
+        example: `seats = 4
+print(seats)
+seats = 7
+print(seats)`,
+        walkthrough: "The first print reads 4. Then seats = 7 changes the stored number. The second print reads 7, so the two numbers appear on separate lines.",
+        output: "4\n7",
+      },
+    ],
+    questions: [
+      {
+        code: `books = 6
+print(books)`,
+        prompt: "What number does this program print?",
+        choices: ["0", "6", "books"],
+        answer: "6",
+        hint: "Find the number assigned to books before the print instruction.",
+        explanation: "books holds 6 when the program reads it, so the output is 6.",
+      },
+      {
+        code: `tickets = 8
+tickets = 3
+print(tickets)`,
+        prompt: "What number appears after tickets changes?",
+        answer: "3",
+        hint: "Read the second assignment to tickets. It runs before the print instruction.",
+        explanation: "The second assignment replaces 8 with 3. The print instruction reads that new value.",
+      },
+    ],
+  }],
+};
