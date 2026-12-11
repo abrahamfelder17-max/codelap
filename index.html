@@ -16,6 +16,7 @@
       <button type="button" id="home" hidden>Home</button>
       <button type="button" id="open-settings" aria-haspopup="dialog">Settings</button>
       <button type="button" id="sign-in" aria-haspopup="dialog">Sign in</button>
+      <button type="button" id="sign-up" aria-haspopup="dialog">Sign up</button>
     </div>
   </header>
 
@@ -28,7 +29,10 @@
 
   <!-- All screens share this dialog so settings can change during a lesson. -->
   <dialog id="settings" aria-labelledby="settings-title">
-    <h2 id="settings-title">Settings</h2>
+    <div class="settings-heading">
+      <h2 id="settings-title">Settings</h2>
+      <button type="button" id="close-settings" autofocus>Close</button>
+    </div>
     <section>
       <h3>Appearance</h3>
       <label>Theme <select id="theme">
@@ -48,25 +52,28 @@
     </section>
     <section>
       <h3>Learning</h3>
-      <label>Default language <select id="preferred">
+      <label>Default programming language <select id="preferred">
         <option value="">Ask me each time</option>
         <option value="C">C</option>
         <option value="C++">C++</option>
         <option value="Python">Python</option>
         <option value="JavaScript">JavaScript</option>
       </select></label>
-      <label><input id="progress" type="checkbox" role="switch"> Question progress</label>
+      <label><input id="progress" type="checkbox" role="switch"> Show question progress</label>
       <label><input id="explanations" type="checkbox" role="switch"> Answer explanations</label>
       <label><input id="advance" type="checkbox" role="switch"> Auto-advance</label>
     </section>
     <section>
-      <h3>Progress and data</h3>
+      <h3>Progress</h3>
       <label><input id="remember" type="checkbox" role="switch"> Remember lesson progress</label>
-      <button type="button" id="reset-progress">Reset practice progress</button>
+      <button type="button" id="reset-progress">Reset progress</button>
       <button type="button" id="restore">Restore default settings</button>
       <p id="settings-status" role="status"></p>
     </section>
-    <button type="button" id="close-settings">Close</button>
+    <section>
+      <h3>Account</h3>
+      <p>Accounts coming soon.</p>
+    </section>
   </dialog>
 
   <main>
