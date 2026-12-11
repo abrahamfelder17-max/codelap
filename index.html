@@ -129,28 +129,37 @@
 
     <!-- All four lessons reuse this form. JavaScript fills in one question at a time. -->
     <section id="exercise" hidden>
-      <h1 id="lesson-heading" tabindex="-1"></h1>
-      <form id="question-form">
-        <p id="question-progress"></p>
-        <div id="worked-example" hidden></div>
-        <fieldset>
-          <legend></legend>
-          <pre id="problem-code" hidden></pre>
-          <div id="choices"></div>
-        </fieldset>
-        <p id="feedback" role="status"></p>
-        <p id="explanation"></p>
-        <button id="cancel-advance" type="button" hidden>Cancel auto-advance (10 seconds)</button>
-        <button id="check" type="submit">Check answer</button>
-        <button id="next" type="button" hidden>Next question</button>
-      </form>
-      <details id="review" hidden>
-        <summary>Review earlier examples</summary>
-        <label>Example <select id="review-choice"></select></label>
-        <div id="review-examples"></div>
-      </details>
-      <p id="recap"></p>
-      <button id="back" type="button">Back to Language Home</button>
+      <!-- Study navigation sits outside the form so a section choice never submits an answer. -->
+      <aside id="study-sidebar" aria-label="Study progress" hidden>
+        <strong>Study progress</strong>
+        <p id="section-count" aria-live="polite"></p>
+        <button id="toggle-sections" type="button" aria-expanded="false" aria-controls="section-links">Show sections</button>
+        <nav id="section-links" aria-label="Course sections"></nav>
+      </aside>
+      <div class="lesson-body">
+        <h1 id="lesson-heading" tabindex="-1"></h1>
+        <form id="question-form">
+          <p id="question-progress"></p>
+          <div id="worked-example" hidden></div>
+          <fieldset>
+            <legend></legend>
+            <pre id="problem-code" hidden></pre>
+            <div id="choices"></div>
+          </fieldset>
+          <p id="feedback" role="status"></p>
+          <p id="explanation"></p>
+          <button id="cancel-advance" type="button" hidden>Cancel auto-advance (10 seconds)</button>
+          <button id="check" type="submit">Check answer</button>
+          <button id="next" type="button" hidden>Next question</button>
+        </form>
+        <details id="review" hidden>
+          <summary>Review earlier examples</summary>
+          <label>Example <select id="review-choice"></select></label>
+          <div id="review-examples"></div>
+        </details>
+        <p id="recap"></p>
+        <button id="back" type="button">Back to Language Home</button>
+      </div>
     </section>
   </main>
 </body>
