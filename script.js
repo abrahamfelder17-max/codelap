@@ -41,9 +41,61 @@ let language;
 let studying = false;
 let questions = [];
 
-function checkpointKey() {
-  return studying ? language + ".study" : language;
+const sidebar = document.querySelector("#study-sidebar");
+const sectionLinks = document.querySelector("#section-links");
+const toggleSections = document.querySelector("#toggle-sections");
+
+function expandSections(open) {
+  toggleSections.setAttribute("aria-expanded", String(open));
+  toggleSections.textContent = open ? "Hide sections" : "Show sections";
 }
+toggleSections.addEventListener("click", () => expandSections(toggleSections.getAttribute("aria-expanded") === "false"));
+
+// Course order lets two positions describe progress: the furthest opened screen
+// and the next unfinished screen. Reviewing never moves either position backward.
+function recordStudy(opened, nextScreen) {
+  const state = studyProgress[language] ||= { opened: 0, next: 0 };
+  state.opened = Math.max(state.opened, opened);
+  state.next = Math.max(state.next, nextScreen);
+  if (settings.remember) {
+    savedProgress[language + ".study"] = state.next;
+    savedProgress[language + ".opened"] = state.opened;
+    writeProgress();
+  }
+  renderSidebar();
+}
+
+function renderSidebar() {
+  if (!studying || sidebar.hidden) return;
+  const state = studyProgress[language];
+  let completed = 0;
+  sectionLinks.replaceChildren();
+  for (const section of studySections[language]) {
+    const start = questions.findIndex(screen => screen.section === section);
+    const end = start + section.teaching.length + section.questions.length;
+    const done = state.next >= end;
+    const current = questions[questionIndex]?.section === section;
+    if (done) completed++;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = section.title;
+    button.disabled = start > state.next;
+    if (current) button.setAttribute("aria-current", "step");
+    const status = document.createElement("small");
+    status.textContent = done ? "✓ Completed" : state.opened >= start ? "In progress" : "Not started";
+    if (current) status.append(" · Current");
+    button.append(status);
+    button.addEventListener("click", () => {
+      stopTimer();
+      expandSections(false);
+      questionIndex = done ? start : Math.max(start, state.next);
+      showQuestion();
+    });
+    sectionLinks.append(button);
+  }
+  document.querySelector("#section-count").textContent = completed + " of " + studySections[language].length + " sections completed";
+}
+
 // Arrays start at zero, so index 0 means the first question.
 let questionIndex = 0;
 
@@ -88,7 +140,7 @@ function showTopic(name) {
 document.querySelector("#study").addEventListener("click", () => startLesson(true));
 document.querySelector("#practice").addEventListener("click", () => startLesson(false));
 document.querySelector("#resume-quiz").addEventListener("click", () => startLesson(false, savedProgress[language]));
-document.querySelector("#resume-study").addEventListener("click", () => startLesson(true, savedProgress[language + ".study"]));
+document.querySelector("#resume-study").addEventListener("click", () => startLesson(true, studyProgress[language].next));
 document.querySelector("#topic-back").addEventListener("click", () => {
   topic.hidden = true;
   picker.hidden = false;
@@ -98,6 +150,7 @@ document.querySelector("#topic-back").addEventListener("click", () => {
 function showQuestion() {
   const question = questions[questionIndex];
   const section = question.section;
+  if (studying) recordStudy(questionIndex, questionIndex);
   heading.textContent = studying ? section.title + " · Study" : language + " · Questions Only";
   const position = studying ? question.index : questionIndex;
   const count = studying ? (question.teaching ? section.teaching.length : section.questions.length) : questions.length;
@@ -165,6 +218,9 @@ function showQuestion() {
 function startLesson(isStudy, index = 0) {
   topic.hidden = true;
   studying = isStudy;
+  sidebar.hidden = !studying;
+  exercise.classList.toggle("study-layout", studying);
+  expandSections(false);
   questions = studying ? courses[language] || [] : lessons[language];
   questionIndex = index;
   picker.hidden = true;
@@ -204,11 +260,16 @@ form.addEventListener("submit", (event) => {
 });
 
 function saveNextScreen() {
+  if (studying) {
+    recordStudy(questionIndex, questionIndex + 1);
+    updatePicker();
+    return;
+  }
   if (settings.remember) {
     // Save the next unanswered question as soon as the learner answers correctly.
     const index = questionIndex + 1;
-    if (index < questions.length) savedProgress[checkpointKey()] = index;
-    else delete savedProgress[checkpointKey()];
+    if (index < questions.length) savedProgress[language] = index;
+    else delete savedProgress[language];
     writeProgress();
     updatePicker();
   }
@@ -222,6 +283,7 @@ function moveForward() {
   if (questionIndex === questions.length) {
     form.hidden = true;
     review.hidden = true;
+    renderSidebar();
     heading.textContent = studying ? language + " beginner course complete!" : language + " quiz complete!";
     recap.textContent = studying ? variablesLesson.recap : "";
     heading.focus();
@@ -273,6 +335,7 @@ function write(key, value) {
 
 const progressKey = "codelap.practice";
 let savedProgress = {};
+let studyProgress = {};
 try {
   const stored = JSON.parse(read(progressKey));
   // Split checkpoints from the former combined Variables lesson at its quiz boundary.
@@ -282,9 +345,18 @@ try {
     else stored.JavaScript = offset;
   }
   for (const [name, quiz] of Object.entries(lessons)) {
-    for (const [key, length] of [[name, quiz.length], [name + ".study", courses[name]?.length]]) {
-      const index = stored?.[key];
-      if (Number.isInteger(index) && index >= 0 && index < length) savedProgress[key] = index;
+    const index = stored?.[name];
+    if (Number.isInteger(index) && index >= 0 && index < quiz.length) savedProgress[name] = index;
+    const key = name + ".study";
+    const next = stored?.[key];
+    if (Number.isInteger(next) && next >= 0 && next <= courses[name].length) {
+      // Older checkpoints only recorded the next screen. Treat it as already opened.
+      const last = Math.min(next, courses[name].length - 1);
+      const previous = stored[name + ".opened"];
+      const opened = Number.isInteger(previous) && previous >= 0 && previous <= last ? previous : last;
+      studyProgress[name] = { next, opened };
+      savedProgress[key] = next;
+      savedProgress[name + ".opened"] = opened;
     }
   }
 } catch { /* Ignore unreadable progress. */ }
@@ -302,7 +374,7 @@ function updatePicker() {
     button.parentElement.classList.toggle("preferred", button.textContent.trim() === settings.preferred);
   }
   document.querySelector("#resume-quiz").hidden = !settings.remember || savedProgress[language] === undefined;
-  document.querySelector("#resume-study").hidden = !settings.remember || savedProgress[language + ".study"] === undefined;
+  document.querySelector("#resume-study").hidden = !settings.remember || !studyProgress[language] || studyProgress[language].next >= courses[language].length;
 }
 
 function applyTheme() {
@@ -387,7 +459,12 @@ homeButton.addEventListener("click", () => {
 document.querySelector("#reset-progress").addEventListener("click", () => {
   if (!window.confirm("Clear saved practice progress for all four languages?")) return;
   savedProgress = {};
+  studyProgress = {};
   writeProgress();
+  if (studying && !exercise.hidden) {
+    questionIndex = 0;
+    showQuestion();
+  }
   updatePicker();
   statusMessage.textContent = "Practice progress cleared.";
 });
