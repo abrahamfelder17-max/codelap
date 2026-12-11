@@ -359,3 +359,44 @@ button + button {
 #choices input[type="text"] { font: inherit; width: min(100%, 16rem); }
 #review, #recap:not(:empty), #worked-example { margin-bottom: 1.5rem; }
 #review summary { cursor: pointer; }
+
+/* The same section buttons sit above the lesson on phones and beside it on desktop. */
+#study-sidebar {
+  align-self: start;
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid currentColor;
+  border-radius: 1rem;
+  background: var(--solid-card);
+}
+
+#section-links button {
+  display: block;
+  width: 100%;
+  margin: 0.4rem 0 0;
+  border-radius: 0.6rem;
+  text-align: left;
+}
+
+#section-links button:disabled {
+  background: transparent;
+  color: inherit;
+  border-color: currentColor;
+  cursor: default;
+}
+
+#section-links small { display: block; }
+#section-links [aria-current="step"] { border-inline-start: 0.4rem solid #bc9aff; }
+#toggle-sections { margin: 0.5rem 0 0; }
+#toggle-sections[aria-expanded="false"] + nav { display: none; }
+.lesson-body { min-width: 0; }
+
+@media (min-width: 48rem) {
+  #exercise.study-layout:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) minmax(0, 2.3fr);
+    gap: 1.5rem;
+  }
+  #toggle-sections { display: none; }
+  #toggle-sections[aria-expanded="false"] + nav { display: block; }
+}
