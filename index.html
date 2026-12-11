@@ -11,7 +11,7 @@
 <body>
   <!-- The site header identifies CodeLap. -->
   <header>
-    <p>CodeLap</p>
+    <p class="brand"><span aria-hidden="true">&lt;/&gt;</span> CodeLap</p>
     <div class="header-actions">
       <button type="button" id="home" hidden>Home</button>
       <button type="button" id="open-settings" aria-haspopup="dialog">Settings</button>
@@ -79,44 +79,39 @@
   <main>
     <!-- The public introduction opens before the practice screens. -->
     <section id="landing">
-      <h1 tabindex="-1">Build your coding skills.</h1>
-      <p>New to coding? Practice C, C++, Python, or JavaScript through short exercises that get harder as you go.</p>
+      <h1 tabindex="-1">Learn to code,<br><span>one step at a time.</span></h1>
+      <p>A beginner-friendly way to learn programming with clear explanations, hands-on exercises, and real practice.</p>
       <button type="button" id="try-exercises">Try the exercises</button>
 
+      <div class="language-strip" aria-label="Start with a language"></div>
       <!-- Explain the practice flow and the planned offer before learners begin. -->
-      <div class="landing-details">
-        <section>
-          <h2>How it works</h2>
-          <p>Pick a language and answer one question at a time. Get feedback, try again if needed, and move on when you’re ready.</p>
-        </section>
-        <section>
-          <h2>Pricing</h2>
-          <p>Planned 7-day free trial</p>
-          <p>Pricing to be announced.</p>
-        </section>
-      </div>
+      <details class="trial">
+        <summary>Planned 7-day free trial</summary>
+        <p>Pricing to be announced.</p>
+        <p>Pick a language and answer one question at a time. Get feedback before moving on.</p>
+      </details>
     </section>
 
     <section id="picker" hidden>
-      <h1 tabindex="-1">Choose a language.</h1>
-      <p>Learn to code with short exercises that get harder as you go.</p>
+      <h1 tabindex="-1">Choose a language</h1>
+      <p>Pick a language to start learning with guided lessons and practice exercises.</p>
 
       <!-- Each language choice pairs a button with a short description. -->
       <ul>
         <li>
-          <button type="button">C</button>
+          <button type="button" data-language="C"><span class="badge c" aria-hidden="true">C</span><span>C</span></button>
           <p>Choose C if you want to learn how programs work with computer memory.</p>
         </li>
         <li>
-          <button type="button">C++</button>
+          <button type="button" data-language="C++"><span class="badge cpp" aria-hidden="true">C++</span><span>C++</span></button>
           <p>Choose C++ if you want to learn a language used to build games and game engines.</p>
         </li>
         <li>
-          <button type="button">Python</button>
+          <button type="button" data-language="Python"><span class="badge python" aria-hidden="true"></span><span>Python</span></button>
           <p>Choose Python if you want an easy-to-read language for automating everyday tasks.</p>
         </li>
         <li>
-          <button type="button">JavaScript</button>
+          <button type="button" data-language="JavaScript"><span class="badge js" aria-hidden="true">JS</span><span>JavaScript</span></button>
           <p>Choose JavaScript if you want to make websites interactive.</p>
         </li>
       </ul>
@@ -125,9 +120,10 @@
     <!-- Every language opens this choice before displaying questions or examples. -->
     <section id="topic" hidden>
       <h1 tabindex="-1"></h1>
+      <p id="topic-description"></p>
       <div class="mode-buttons">
-        <button id="practice" type="button">Questions Only</button>
-        <button id="study" type="button">Study</button>
+        <button id="study" type="button"><span class="mode-icon" aria-hidden="true">◫</span>Study<small>Examples and explanations</small></button>
+        <button id="practice" type="button"><span class="mode-icon" aria-hidden="true">◎</span>Questions Only<small>Jump straight to practice</small></button>
       </div>
       <button id="resume-quiz" type="button" hidden>Continue quiz</button>
       <button id="resume-study" type="button" hidden>Continue study</button>
