@@ -70,7 +70,7 @@ function renderSidebar() {
   const state = studyProgress[language];
   let completed = 0;
   sectionLinks.replaceChildren();
-  for (const section of studySections[language]) {
+  for (const [index, section] of studySections[language].entries()) {
     const start = questions.findIndex(screen => screen.section === section);
     const end = start + section.teaching.length + section.questions.length;
     const done = state.next >= end;
@@ -78,13 +78,19 @@ function renderSidebar() {
     if (done) completed++;
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = section.title;
+    const marker = document.createElement("span");
+    marker.className = "section-marker";
+    marker.setAttribute("aria-hidden", "true");
+    marker.textContent = done ? "✓" : String(index + 1);
+    const label = document.createElement("span");
+    label.textContent = section.title;
     button.disabled = start > state.next;
     if (current) button.setAttribute("aria-current", "step");
     const status = document.createElement("small");
-    status.textContent = done ? "✓ Completed" : state.opened >= start ? "In progress" : "Not started";
+    status.textContent = done ? "Completed" : state.opened >= start ? "In progress" : "Not started";
     if (current) status.append(" · Current");
-    button.append(status);
+    label.append(status);
+    button.append(marker, label);
     button.addEventListener("click", () => {
       stopTimer();
       expandSections(false);
@@ -93,7 +99,12 @@ function renderSidebar() {
     });
     sectionLinks.append(button);
   }
-  document.querySelector("#section-count").textContent = completed + " of " + studySections[language].length + " sections completed";
+  const meter = document.querySelector("#section-meter");
+  meter.max = studySections[language].length;
+  meter.value = completed;
+  const active = questions[questionIndex]?.section;
+  document.querySelector("#mobile-section").textContent = active ? "Current · " + active.title : "Course complete";
+  document.querySelector("#section-count").textContent = completed + " of " + meter.max + " sections completed";
 }
 
 // Arrays start at zero, so index 0 means the first question.
