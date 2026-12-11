@@ -434,6 +434,7 @@ applySettings();
 const landing = document.querySelector("#landing");
 const homeButton = document.querySelector("#home");
 const signIn = document.querySelector("#sign-in");
+const signUp = document.querySelector("#sign-up");
 const accounts = document.querySelector("#accounts");
 
 // Both preview entrances use the same picker and keep its saved checkpoints.
@@ -441,13 +442,21 @@ function openPicker() {
   landing.hidden = true;
   picker.hidden = false;
   signIn.hidden = true;
+  signUp.hidden = true;
   homeButton.hidden = false;
   const preferredButton = languageButtons.find(button => button.textContent.trim() === settings.preferred);
   (preferredButton || picker.querySelector("h1")).focus();
 }
 
 document.querySelector("#try-exercises").addEventListener("click", openPicker);
-signIn.addEventListener("click", () => accounts.showModal());
+// Both account actions share the guest preview link and native dialog navigation.
+function showAccountNotice(button, title) {
+  button.focus();
+  document.querySelector("#account-title").textContent = title;
+  accounts.showModal();
+}
+signIn.addEventListener("click", () => showAccountNotice(signIn, "Accounts are coming soon"));
+signUp.addEventListener("click", () => showAccountNotice(signUp, "Sign-up is coming soon"));
 document.querySelector("#close-account").addEventListener("click", () => accounts.close());
 document.querySelector("#account-preview").addEventListener("click", event => {
   event.preventDefault();
@@ -464,6 +473,7 @@ homeButton.addEventListener("click", () => {
   landing.hidden = false;
   homeButton.hidden = true;
   signIn.hidden = false;
+  signUp.hidden = false;
   landing.querySelector("h1").focus();
 });
 
