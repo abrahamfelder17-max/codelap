@@ -33,7 +33,10 @@ function studyScreens(sections) {
     ...section.questions.map((question, index) => ({ ...question, section, index })),
   ]);
 }
-const courses = { JavaScript: studyScreens(variablesLesson.sections) };
+const courses = {};
+for (const [name, sections] of Object.entries(studySections)) {
+  courses[name] = studyScreens(sections);
+}
 let language;
 let studying = false;
 let questions = [];
