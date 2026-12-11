@@ -143,7 +143,9 @@ function showTopic(name) {
   picker.hidden = true;
   exercise.hidden = true;
   topic.hidden = false;
-  topic.querySelector("h1").textContent = name;
+  const tile = languageButtons.find(button => button.dataset.language === name);
+  topic.querySelector("h1").replaceChildren(tile.querySelector(".badge").cloneNode(true), " " + name);
+  document.querySelector("#topic-description").textContent = tile.nextElementSibling.textContent;
   updatePicker();
   topic.querySelector("h1").focus();
 }
@@ -155,7 +157,7 @@ document.querySelector("#resume-study").addEventListener("click", () => startLes
 document.querySelector("#topic-back").addEventListener("click", () => {
   topic.hidden = true;
   picker.hidden = false;
-  languageButtons.find(button => button.textContent.trim() === language).focus();
+  languageButtons.find(button => button.dataset.language === language).focus();
 });
 
 function showQuestion() {
@@ -377,12 +379,22 @@ function writeProgress() {
 }
 
 for (const button of languageButtons) {
-  button.addEventListener("click", () => showTopic(button.textContent.trim()));
+  button.addEventListener("click", () => showTopic(button.dataset.language));
+}
+
+// Landing shortcuts reuse the picker's icons and normal language-home navigation.
+for (const tile of languageButtons) {
+  const shortcut = tile.cloneNode(true);
+  shortcut.addEventListener("click", () => {
+    openPicker();
+    showTopic(tile.dataset.language);
+  });
+  document.querySelector(".language-strip").append(shortcut);
 }
 
 function updatePicker() {
   for (const button of languageButtons) {
-    button.parentElement.classList.toggle("preferred", button.textContent.trim() === settings.preferred);
+    button.parentElement.classList.toggle("preferred", button.dataset.language === settings.preferred);
   }
   document.querySelector("#resume-quiz").hidden = !settings.remember || savedProgress[language] === undefined;
   document.querySelector("#resume-study").hidden = !settings.remember || !studyProgress[language] || studyProgress[language].next >= courses[language].length;
@@ -444,7 +456,7 @@ function openPicker() {
   signIn.hidden = true;
   signUp.hidden = true;
   homeButton.hidden = false;
-  const preferredButton = languageButtons.find(button => button.textContent.trim() === settings.preferred);
+  const preferredButton = languageButtons.find(button => button.dataset.language === settings.preferred);
   (preferredButton || picker.querySelector("h1")).focus();
 }
 
